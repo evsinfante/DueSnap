@@ -1,0 +1,71 @@
+<resources>
+    <string name="app_name">DueSnap</string>
+
+    <!-- Screen titles -->
+    <string name="title_deadlines">My deadlines</string>
+    <string name="title_add">Add deadlines</string>
+    <string name="title_review">Review deadlines</string>
+
+    <!-- List screen -->
+    <string name="add_deadlines">Add deadlines</string>
+    <string name="empty_list">No deadlines yet.\nTap \"Add deadlines\" to scan a course outline.</string>
+    <string name="no_course">No course</string>
+    <string name="due_today">Due today</string>
+    <string name="due_tomorrow">Tomorrow</string>
+    <plurals name="due_in_days">
+        <item quantity="one">In %d day</item>
+        <item quantity="other">In %d days</item>
+    </plurals>
+    <plurals name="overdue_days">
+        <item quantity="one">%d day late</item>
+        <item quantity="other">%d days late</item>
+    </plurals>
+    <string name="deleted">Deadline deleted</string>
+    <string name="undo">Undo</string>
+    <string name="menu_add_manual">Add manually</string>
+    <string name="menu_test_reminder">Send test reminder</string>
+    <string name="test_reminder_sent">Test reminder will appear in about 5 seconds</string>
+    <string name="test_reminder_none">Add a deadline first</string>
+
+    <!-- Add screen -->
+    <string name="add_intro">Paste text from a course outline, or take a photo of it. DueSnap uses ML Kit to find every due date.</string>
+    <string name="paste_hint">Course outline text</string>
+    <string name="use_sample">Use sample text</string>
+    <string name="find_deadlines">Find deadlines</string>
+    <string name="or_from_photo">Or read the text from a photo:</string>
+    <string name="take_photo">Take photo</string>
+    <string name="pick_image">Pick image</string>
+    <string name="status_finding">Finding due dates…</string>
+    <string name="status_reading_image">Reading text from image…</string>
+    <string name="no_dates_found">No due dates found. Try clearer text or a sharper photo.</string>
+    <string name="error_empty_text">Paste some text first</string>
+    <string name="error_generic">Something went wrong: %1$s</string>
+    <string name="no_camera">No camera app found on this device</string>
+
+    <!-- Review screen -->
+    <plurals name="found_dates">
+        <item quantity="one">Found %d date. Check the details, untick anything you don\'t want, then save.</item>
+        <item quantity="other">Found %d dates. Check the details, untick anything you don\'t want, then save.</item>
+    </plurals>
+    <string name="include">Include</string>
+    <string name="course">Course</string>
+    <string name="task">Task</string>
+    <string name="remind_days">Remind (days before)</string>
+    <string name="save_selected">Save selected</string>
+    <string name="no_candidates">Nothing to review. Go back and scan some text.</string>
+    <plurals name="saved_count">
+        <item quantity="one">Saved %d deadline</item>
+        <item quantity="other">Saved %d deadlines</item>
+    </plurals>
+
+    <!-- Add / edit dialog -->
+    <string name="add_deadline">Add deadline</string>
+    <string name="edit_deadline">Edit deadline</string>
+    <string name="save">Save</string>
+    <string name="error_task_required">Task name is required</string>
+
+    <!-- Notifications -->
+    <string name="channel_name">Deadline reminders</string>
+    <string name="channel_description">Reminders before your course deadlines</string>
+    <string name="notification_title">Coming up: %1$s</string>
+</resources>

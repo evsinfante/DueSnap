@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Colours for the "days left" label -->
+    <color name="due_overdue">#B3261E</color>
+    <color name="due_soon">#6750A4</color>
+    <color name="due_later">#49454F</color>
+    <color name="due_done">#79747E</color>
+</resources>

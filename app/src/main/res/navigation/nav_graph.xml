@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/deadlineListFragment">
+
+    <fragment
+        android:id="@+id/deadlineListFragment"
+        android:name="com.group10.duesnap.ui.list.DeadlineListFragment"
+        android:label="@string/title_deadlines">
+        <action
+            android:id="@+id/action_list_to_add"
+            app:destination="@id/addFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/addFragment"
+        android:name="com.group10.duesnap.ui.scan.AddFragment"
+        android:label="@string/title_add">
+        <action
+            android:id="@+id/action_add_to_review"
+            app:destination="@id/reviewFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/reviewFragment"
+        android:name="com.group10.duesnap.ui.scan.ReviewFragment"
+        android:label="@string/title_review" />
+
+</navigation>

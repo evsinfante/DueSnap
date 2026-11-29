@@ -68,4 +68,51 @@ class DeadlineParserTest {
         assertEquals("INFO-5126", DeadlineParser.findCourse("INFO 5126 outline"))
         assertEquals("CRIM-3001", DeadlineParser.findCourse("CRIM3001"))
     }
+
+    @Test
+    fun gradeWeightsAreRemovedFromTask() {
+        val text = "Assignment 1 (10%) – due Friday, December 4\nMidterm\t25%\tDec 15"
+        val result = DeadlineParser.parse(
+            text,
+            listOf(match(text, "Friday, December 4", 5), match(text, "Dec 15", 16)),
+            now
+        )
+        assertEquals("Assignment 1", result[0].task)
+        assertEquals("Midterm", result[1].task)
+    }
+
+    @Test
+    fun otherDateOnSameLineIsNotLeftInTask() {
+        val text = "Quiz 3 Dec 3 / Quiz 4 Dec 10"
+        val result = DeadlineParser.parse(
+            text,
+            listOf(match(text, "Dec 3", 4), match(text, "Dec 10", 11)),
+            now
+        )
+        assertEquals(2, result.size)
+        assertTrue(result.none { it.task.contains("Dec") })
+    }
+
+    @Test
+    fun courseCodeWithLongDash() {
+        assertEquals("INFO-5126", DeadlineParser.findCourse("INFO–5126 outline"))   // en dash
+        assertEquals("INFO-5126", DeadlineParser.findCourse("INFO—5126 outline"))   // em dash
+
+        val text = "INFO–5126 Lab 6 due Dec 6"
+        val result = DeadlineParser.parse(text, listOf(match(text, "Dec 6", 7)), now)
+        assertEquals("INFO-5126", result.single().course)
+        assertEquals("Lab 6", result.single().task)
+    }
+
+    @Test
+    fun lineAboveWithItsOwnDateIsNotUsedAsTask() {
+        // How OCR often reads a photographed table: one column at a time
+        val text = "Assignment 1\nAssignment 2\nDue date\nDec 4\nDec 11"
+        val result = DeadlineParser.parse(
+            text,
+            listOf(match(text, "Dec 4", 5), match(text, "Dec 11", 12)),
+            now
+        )
+        assertEquals(listOf("Deadline", "Deadline"), result.map { it.task })
+    }
 }

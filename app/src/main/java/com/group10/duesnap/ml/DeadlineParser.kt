@@ -21,7 +21,10 @@ data class DateMatch(
  */
 object DeadlineParser {
 
-    private val courseRegex = Regex("""\b([A-Z]{3,4})[- ]?(\d{4})\b""")
+    // Also accepts long dashes (INFO–5126), common when text is copied from Word or a PDF
+    private val courseRegex = Regex("""\b([A-Z]{3,4})[-–— ]?(\d{4})\b""")
+    // Grade weights like "(10%)" or "25%" are not part of the task name
+    private val weightRegex = Regex("""\(?\s*\d{1,3}(\.\d+)?\s?%\s*\)?""")
     private val notCourses = setOf(
         "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "SEPT",
         "OCT", "NOV", "DEC", "FALL", "TERM", "YEAR", "WEEK"
@@ -32,7 +35,9 @@ object DeadlineParser {
     private val whitespace = Regex("""\s+""")
     private val trimChars = charArrayOf(' ', '-', '–', '—', ':', '|', ',', '.', '(', ')', '[', ']', '\t', '•', '*')
 
-    private data class Line(val start: Int, val end: Int, val text: String)
+    private data class Line(val start: Int, val end: Int, val text: String) {
+        fun has(match: DateMatch) = match.start >= start && match.start <= end
+    }
 
     fun parse(
         text: String,
@@ -50,12 +55,17 @@ object DeadlineParser {
             val lineText = lines.getOrNull(lineIndex)?.text.orEmpty()
             val lineCourse = findCourse(lineText)
 
-            var task = lineText.replace(match.text, " ")
+            // Remove every date on this line (not just this one), so a line with
+            // two dates doesn't leave the other date inside the task
+            var task = lineText
+            matches.filter { lines.getOrNull(lineIndex)?.has(it) == true }
+                .forEach { task = task.replace(it.text, " ") }
             if (lineCourse != null) task = task.replace(courseRegex, " ")
-            task = clean(task)
-            // Tables often put the task on one line and the date on the next
-            if (task.length < 3 && lineIndex > 0) {
-                task = clean(lines[lineIndex - 1].text.replace(courseRegex, " "))
+            task = clean(task.replace(weightRegex, " "))
+            // Tables often put the task on one line and the date on the next.
+            // But if the line above has its own date, it's another deadline, not a task name.
+            if (task.length < 3 && lineIndex > 0 && matches.none { lines[lineIndex - 1].has(it) }) {
+                task = clean(lines[lineIndex - 1].text.replace(courseRegex, " ").replace(weightRegex, " "))
             }
             if (task.isEmpty()) task = "Deadline"
 

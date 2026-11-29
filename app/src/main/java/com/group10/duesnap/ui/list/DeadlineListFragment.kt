@@ -1,5 +1,7 @@
 package com.group10.duesnap.ui.list
 
+import android.app.ActivityOptions
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.Menu
@@ -17,6 +19,7 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
+import com.group10.duesnap.AboutActivity
 import com.group10.duesnap.R
 import com.group10.duesnap.databinding.FragmentDeadlineListBinding
 import com.group10.duesnap.ui.common.DeadlineDialog
@@ -92,6 +95,12 @@ class DeadlineListFragment : Fragment() {
                 R.id.action_test_reminder -> {
                     val message = if (viewModel.sendTestReminder()) R.string.test_reminder_sent else R.string.test_reminder_none
                     Snackbar.make(binding.root, message, Snackbar.LENGTH_SHORT).setAnchorView(binding.fabAdd).show()
+                    true
+                }
+                R.id.action_about -> {
+                    // Open the About screen with the slide transition from class
+                    val intent = Intent(requireContext(), AboutActivity::class.java)
+                    startActivity(intent, ActivityOptions.makeSceneTransitionAnimation(requireActivity()).toBundle())
                     true
                 }
                 else -> false

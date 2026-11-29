@@ -29,6 +29,12 @@
             </intent-filter>
         </activity>
 
+        <!-- About screen: what the app does + group members -->
+        <activity
+            android:name=".AboutActivity"
+            android:exported="false"
+            android:label="@string/title_about" />
+
         <!-- Lets the camera app save the photo into our cache folder -->
         <provider
             android:name="androidx.core.content.FileProvider"

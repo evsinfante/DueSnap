@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Same slide transition as the Week 4 Animation2DDemo.
+    Used when AboutActivity opens and closes (set in themes.xml).
+-->
+<transitionSet xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--  may use explode, slide, fade -->
+    <slide android:duration="500"/>
+</transitionSet>

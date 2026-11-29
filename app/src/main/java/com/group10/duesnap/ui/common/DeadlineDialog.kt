@@ -23,7 +23,7 @@ object DeadlineDialog {
         binding.inputRemind.setText((existing?.remindDaysBefore ?: 2).toString())
         binding.buttonDate.text = DateUtils.formatDateTime(dueMillis)
         binding.buttonDate.setOnClickListener {
-            showDatePicker(context, dueMillis) { picked ->
+            showDateTimePicker(context, dueMillis) { picked ->
                 dueMillis = picked
                 binding.buttonDate.text = DateUtils.formatDateTime(picked)
             }

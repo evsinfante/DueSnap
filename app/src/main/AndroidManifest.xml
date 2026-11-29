@@ -29,11 +29,17 @@
             </intent-filter>
         </activity>
 
-        <!-- About screen: what the app does + group members -->
+        <!-- About screen: what the app does + group members.
+             parentActivityName gives the back (Up) arrow (Fragments slide 34) -->
         <activity
             android:name=".AboutActivity"
             android:exported="false"
-            android:label="@string/title_about" />
+            android:label="@string/title_about"
+            android:parentActivityName=".MainActivity">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value=".MainActivity" />
+        </activity>
 
         <!-- Lets the camera app save the photo into our cache folder -->
         <provider

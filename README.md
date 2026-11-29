@@ -2,7 +2,7 @@
 
 **INFO-5126 Mobile Development Advanced · Final Project · Group 10**
 Evelyn Infante Lumbreras · Jacob Liberatore · Adnan Nassan
-**Due: Monday, December 1, 2026**
+**Due: Tuesday, December 1, 2026 at 11:59 PM**
 
 Students have due dates scattered across course outlines. With DueSnap you **paste the text or snap a photo** of an outline. Google ML Kit finds every due date and turns each one into a **deadline card** (course, task, date, reminder). Cards are saved on the phone and **sorted by what is due next**, and a notification reminds you before each one.
 
@@ -19,6 +19,7 @@ Students have due dates scattered across course outlines. With DueSnap you **pas
 8. [Who owns what](#8-who-owns-what)
 9. [Testing and demo](#9-testing-and-demo)
 10. [Troubleshooting](#10-troubleshooting)
+11. [Recent changes (Nov 29)](#11-recent-changes-nov-29)
 
 ---
 
@@ -28,10 +29,12 @@ Students have due dates scattered across course outlines. With DueSnap you **pas
 |---|---|
 | **AI / ML (Google ML Kit)** | `ml/DeadlineExtractor.kt` uses **Entity Extraction** (Natural Language API, finds dates in text) and **Text Recognition / OCR** (Vision API, reads text from a photo) |
 | **MVVM** | **View** = fragments in `ui/` · **ViewModel** = `DeadlineListViewModel`, `ScanViewModel` · **Model** = `data/` (`Deadline`, `DeadlineRepository`) and `ml/` |
-| **ViewBinding** | Every screen: `ActivityMainBinding`, `FragmentDeadlineListBinding`, `FragmentAddBinding`, `FragmentReviewBinding`, `ItemDeadlineBinding`, `ItemCandidateBinding`, `DialogEditDeadlineBinding` |
+| **ViewBinding** | Every screen: `ActivityMainBinding`, `ActivityAboutBinding`, `FragmentDeadlineListBinding`, `FragmentAddBinding`, `FragmentReviewBinding`, `ItemDeadlineBinding`, `ItemCandidateBinding`, `DialogEditDeadlineBinding` |
 | **Coroutines** | `viewModelScope.launch`, `suspend` functions, `withContext(Dispatchers.IO / Default)`, `StateFlow`, `Channel`, `Mutex`, `Task.await()` for ML Kit, `CoroutineWorker` for reminders, `repeatOnLifecycle` in fragments |
+| **About activity** (what the app does + group members) | `AboutActivity.kt` + `activity_about.xml`. Opened from ⋮ → *About DueSnap* with the slide transition from class (`res/transition/slide_transition.xml` + 3 lines in `themes.xml`, `ActivityOptions.makeSceneTransitionAnimation`, `finishAfterTransition()`). Back arrow via `android:parentActivityName` in the manifest |
+| **Portrait and landscape** | Long screens scroll (`ScrollView` in the Add screen, About screen and the add/edit dialog), so everything can be reached in both orientations. Rotating keeps the saved deadlines, the scanned text and the Review edits (ViewModels survive configuration changes) |
 | DataBinding | Only required for Firebase projects. We use ML Kit, so it is not required. |
-| Other class topics | Fragments + Navigation component, RecyclerView + ListAdapter/DiffUtil, ML Kit OCR (from the mock test), Activity Result APIs, WorkManager, notifications |
+| Other class topics | Fragments + Navigation component, RecyclerView + ListAdapter/DiffUtil, ML Kit OCR (from the mock test), Activity Result APIs, WorkManager, notifications, activity slide transition (2D Animation, Week 4) |
 
 **Why it's unique:** the class demos used ML Kit only to show raw text or faces from a sample image. DueSnap turns unstructured text into structured, saved deadlines.
 
@@ -58,13 +61,15 @@ Students have due dates scattered across course outlines. With DueSnap you **pas
 ```
 
 **Screens**
-1. **My deadlines** (home): cards sorted by what's due next. Tick = done, tap = edit, swipe = delete (with Undo). The ⋮ menu has *Add manually* and *Send test reminder*.
+1. **My deadlines** (home): cards sorted by what's due next. Tick = done, tap = edit, swipe = delete (with Undo). The ⋮ menu has *Add manually*, *Send test reminder* and *About DueSnap*.
 2. **Add deadlines:** paste text (or tap *Use sample text*), or *Take photo* / *Pick image*.
 3. **Review deadlines:** every date found, with course, task, date and reminder days you can edit. Untick what you don't want, then **Save selected**.
+4. **About DueSnap** (separate activity): what the app does and the Group 10 members. Slides in from the ⋮ menu; the back arrow slides it back out.
 
 **How the parser guesses the task and course** (`ml/DeadlineParser.kt`)
-- **Task:** the rest of the line the date is on, with words like "due", "on" and "Friday" removed. If that line has nothing left (common in tables), it uses the line above.
-- **Course:** a course code such as `INFO-5126` on that line, or else the first course code anywhere in the text.
+- **Task:** the rest of the line the date is on, with words like "due", "on" and "Friday" removed. If that line has nothing left (common in tables), it uses the line above, unless that line has its own date (then the task is left as "Deadline" to fill in on the Review screen).
+- Grade weights like "(10%)" or "25%" are removed from the task, and so is every date on the line (a line can hold two deadlines).
+- **Course:** a course code such as `INFO-5126` on that line, or else the first course code anywhere in the text. Codes written with a long dash (`INFO–5126`, common when copying from Word/PDF) are found too and saved as `INFO-5126`.
 - Dates that are only a month or year ("October", "Fall 2026") are skipped. Dates already in the past start unticked, and duplicates are removed.
 
 **Storage:** deadlines are saved as JSON in the app's private storage (`filesDir/deadlines.json`). This keeps the setup simple (no Room/KSP plugin). If we want Room later, only `DeadlineRepository.kt` changes.
@@ -83,7 +88,8 @@ DueSnap/
     │   ├── AndroidManifest.xml
     │   ├── java/com/group10/duesnap/
     │   │   ├── DueSnapApp.kt               App class: shared repository + notification channel
-    │   │   ├── MainActivity.kt             Single activity: toolbar + navigation host
+    │   │   ├── MainActivity.kt             Main activity: toolbar + navigation host
+    │   │   ├── AboutActivity.kt            About screen: what the app does + group members
     │   │   ├── data/                       ── MODEL ──
     │   │   │   ├── Deadline.kt             A saved deadline card
     │   │   │   ├── DeadlineCandidate.kt    A detected date waiting for review (editable)
@@ -103,12 +109,13 @@ DueSnap/
     │   │       ├── DateUtils.kt            Day math, formatting, "In 3 days" labels
     │   │       └── SampleData.kt           Demo outline text with future dates
     │   └── res/
-    │       ├── layout/        activity_main, fragment_deadline_list, fragment_add, fragment_review,
-    │       │                  item_deadline, item_candidate, dialog_edit_deadline
+    │       ├── layout/        activity_main, activity_about, fragment_deadline_list, fragment_add,
+    │       │                  fragment_review, item_deadline, item_candidate, dialog_edit_deadline
     │       ├── navigation/    nav_graph.xml
     │       ├── menu/          menu_list.xml
-    │       ├── drawable/      ic_add.xml, ic_notification.xml
-    │       ├── values/        strings.xml, colors_duesnap.xml
+    │       ├── transition/    slide_transition.xml (About screen slide, same as the Week 4 demo)
+    │       ├── drawable/      ic_add.xml, ic_notification.xml, ic_launcher_foreground.xml (app icon)
+    │       ├── values/        strings.xml, colors_duesnap.xml, themes.xml
     │       └── xml/           file_paths.xml (camera photo location)
     └── test/java/com/group10/duesnap/
         └── DeadlineParserTest.kt   Unit tests for the parser (no emulator needed)
@@ -146,6 +153,7 @@ In Android Studio switch the left panel from **Android** to **Project** view (dr
 | | `README.md`, `GRADLE_CHANGES.md` (project root) |
 
 **Do not touch** `themes.xml`, `colors.xml`, the `mipmap` icons, or `xml/backup_rules.xml` / `xml/data_extraction_rules.xml`.
+(Update Nov 29: `themes.xml` and the `mipmap-anydpi-v26` icons in the repo now include our changes, so cloning gets them. See section 11.)
 
 Tip: copying in Finder/File Explorer is fastest. Unzip, then drag the `app/src` folder over your project's `app/src` and choose **Replace/Merge**.
 
@@ -246,7 +254,7 @@ In Android Studio the same steps are: **Git → Pull**, the branch name in the b
 
 ## 9. Testing and demo
 
-**Unit tests:** open `app/src/test/.../DeadlineParserTest.kt` and click the green ▶ next to the class name. These test the task/course/duplicate logic without an emulator.
+**Unit tests:** open `app/src/test/.../DeadlineParserTest.kt` and click the green ▶ next to the class name. These test the task/course/duplicate logic without an emulator. There are 9 tests (5 original + 4 for the Nov 29 parser fixes); all pass.
 
 **Manual test checklist**
 - [ ] Sample text → 5 cards, sorted by date
@@ -257,6 +265,13 @@ In Android Studio the same steps are: **Git → Pull**, the branch name in the b
 - [ ] ⋮ → Send test reminder → notification appears in about 5 seconds
 - [ ] Rotate the phone on each screen → nothing lost, no crash
 - [ ] Turn the app off and on → cards are still there
+- [ ] ⋮ → About DueSnap → slides in, shows the description + Group 10; back arrow slides back out
+- [ ] Landscape: Home, Add, Review and About all look OK and can scroll to everything
+- [ ] Landscape: open *Add manually* → you can scroll to the date button in the dialog
+- [ ] Landscape: does the emulator's camera hole cover anything? (Only if yes: add `displayCutout()` to the insets)
+- [ ] Photo of a real outline with a table → if tasks come out as "Deadline", type them on Review (OCR may read tables column by column)
+- [ ] App icon on the home screen shows the whole calendar (not cut off)
+- [ ] Keep the emulator in **light mode** for screenshots and the video (the "days left" colours are hard to read in dark mode)
 
 **Emulator camera:** the emulator's camera shows a virtual room. Use **Pick image** with a screenshot of an outline instead. Drag an image file onto the emulator to add it to the gallery.
 
@@ -266,7 +281,9 @@ In Android Studio the same steps are: **Git → Pull**, the branch name in the b
 3. **Pick image** (screenshot of a real outline) → the OCR text fills the box → more cards, list re-sorts.
 4. Tick one as done, swipe one away + Undo.
 5. ⋮ → **Send test reminder** → the notification appears.
-6. Explain: ML Kit OCR + Entity Extraction, MVVM, ViewBinding, coroutines.
+6. ⋮ → **About DueSnap** → what the app does + group members (slide transition), back arrow.
+7. Rotate to landscape and repeat the main screens (the project requires the video in portrait **and** landscape).
+8. Explain: ML Kit OCR + Entity Extraction, MVVM, ViewBinding, coroutines.
 
 ---
 
@@ -283,3 +300,21 @@ In Android Studio the same steps are: **Git → Pull**, the branch name in the b
 | No notification | Allow notifications in system settings; the reminder fires at 9 AM X days before. Use *Send test reminder* to check |
 | Camera button does nothing / crashes | Don't add the `CAMERA` permission to the manifest. On the emulator use *Pick image* |
 | Push rejected | `git pull` first, fix any conflicts, then push again |
+| Tasks show "Deadline" after scanning a table photo | OCR read the table column by column, so the task name isn't next to the date. Type the task names on the Review screen |
+| "Days left" text hard to read | The phone is in dark mode. Switch the emulator/phone to light mode (dark-mode colours were not customised) |
+| Dialog cut off in landscape | Scroll inside the dialog; the add/edit form is in a `ScrollView` |
+
+---
+
+## 11. Recent changes (Nov 29)
+
+On branch `feature/rubric-fixes`:
+
+| Change | Files | Why |
+|---|---|---|
+| **About screen** (new activity): what the app does + Group 10 members, opened from ⋮ with the Week 4 slide transition, back arrow via `parentActivityName` | `AboutActivity.kt`, `activity_about.xml`, `transition/slide_transition.xml`, `themes.xml`, `menu_list.xml`, `strings.xml`, `AndroidManifest.xml`, `DeadlineListFragment.kt` | Rubric: "An activity that lists what this app does, and the group members" (5%) |
+| **Add/edit dialog scrolls** in landscape (wrapped in a `ScrollView`, same view IDs) | `dialog_edit_deadline.xml` | Rubric: portrait and landscape (5%) |
+| **App icon fixed**: the calendar was cut off by the round mask; now centred | `drawable/ic_launcher_foreground.xml`, `mipmap-anydpi-v26/ic_launcher*.xml` | Look and feel |
+| **Parser fixes**: removes grade weights like "(10%)", removes every date on the line, accepts long-dash course codes, doesn't use a line that has its own date as the task | `ml/DeadlineParser.kt`, `DeadlineParserTest.kt` (+4 tests) | Better tasks from real outlines (use of AI/ML) |
+
+Decided **not** to change (to stay close to the class examples): no landscape-only layouts (screens scroll instead), no dark-mode colours (record in light mode), the add/edit dialog still closes if *Save* is tapped with an empty task (it shows a Toast and doesn't save, same idea as the `TextUtils.isEmpty` check in the Week 12 Firebase demo), and dialogs close if the phone is rotated while they're open (don't rotate with a dialog open in the video).

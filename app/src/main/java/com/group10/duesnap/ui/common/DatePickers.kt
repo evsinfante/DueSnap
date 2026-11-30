@@ -6,7 +6,7 @@ import android.content.Context
 import com.group10.duesnap.util.DateUtils
 import java.util.Calendar
 
-/** Shows a date picker and returns the new date (time of day is kept). */
+/** Date picker that keeps the time of day. */
 fun showDatePicker(context: Context, currentMillis: Long, onPicked: (Long) -> Unit) {
     val cal = Calendar.getInstance().apply { timeInMillis = currentMillis }
     DatePickerDialog(
@@ -18,14 +18,10 @@ fun showDatePicker(context: Context, currentMillis: Long, onPicked: (Long) -> Un
     ).show()
 }
 
-/**
- * Shows the date picker, then the built-in TimePickerDialog (Fragments slide 25)
- * so the user can also choose the due time. 12-hour clock with AM/PM, like the
- * times shown in the app. If the clock is cancelled, the new date keeps the old time.
- */
+/** Date picker, then a 12-hour time picker. */
 fun showDateTimePicker(context: Context, currentMillis: Long, onPicked: (Long) -> Unit) {
     showDatePicker(context, currentMillis) { pickedDate ->
-        onPicked(pickedDate)   // save the new day right away (time unchanged)
+        onPicked(pickedDate)
 
         val cal = Calendar.getInstance().apply { timeInMillis = pickedDate }
         TimePickerDialog(
@@ -38,7 +34,7 @@ fun showDateTimePicker(context: Context, currentMillis: Long, onPicked: (Long) -
             },
             cal.get(Calendar.HOUR_OF_DAY),
             cal.get(Calendar.MINUTE),
-            false   // false = 12-hour clock (AM/PM)
+            false   // 12-hour clock
         ).show()
     }
 }

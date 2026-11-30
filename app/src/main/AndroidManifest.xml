@@ -2,10 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Reminders (Android 13+ asks the user at runtime) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- NOTE: do NOT add the CAMERA permission. We use the system camera app,
-         and declaring CAMERA without granting it would make that crash. -->
+    <!-- No CAMERA permission: the system camera app takes the photo -->
 
     <application
         android:name=".DueSnapApp"
@@ -29,8 +27,6 @@
             </intent-filter>
         </activity>
 
-        <!-- About screen: what the app does + group members.
-             parentActivityName gives the back (Up) arrow (Fragments slide 34) -->
         <activity
             android:name=".AboutActivity"
             android:exported="false"

@@ -19,14 +19,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
-/** What the Add screen shows: a spinner, a status message, or an error. */
+/** State of the Add screen. */
 data class ScanUiState(
     val isLoading: Boolean = false,
     val message: String? = null,
     val error: String? = null
 )
 
-/** One-time events (navigate, show a message) - not re-shown on rotation. */
+/** One-time events (not repeated on rotation). */
 sealed interface ScanEvent {
     data object OpenReview : ScanEvent
     data class TextRecognized(val text: String) : ScanEvent
@@ -34,10 +34,7 @@ sealed interface ScanEvent {
     data class Saved(val count: Int) : ScanEvent
 }
 
-/**
- * Shared by AddFragment and ReviewFragment (scoped to the activity with
- * `activityViewModels()`), so the candidates found on Add are visible on Review.
- */
+/** Shared by the Add and Review screens. */
 class ScanViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository = (application as DueSnapApp).repository
@@ -53,14 +50,14 @@ class ScanViewModel(application: Application) : AndroidViewModel(application) {
     val events: Flow<ScanEvent> = _events.receiveAsFlow()
 
     init {
-        // Start downloading the ML model early so the first scan is fast
+        // Download the ML model early
         viewModelScope.launch {
             try {
                 extractor.prepareModel()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                // Probably offline - it will be retried on the first scan
+                // Offline: retried on the first scan
             }
         }
     }
@@ -71,7 +68,7 @@ class ScanViewModel(application: Application) : AndroidViewModel(application) {
 
     fun findInImage(imageUri: Uri) = runScan(R.string.status_reading_image) {
         val text = extractor.recognizeText(imageUri)
-        _events.send(ScanEvent.TextRecognized(text))      // show the OCR text in the box
+        _events.send(ScanEvent.TextRecognized(text))
         _uiState.value = ScanUiState(isLoading = true, message = getString(R.string.status_finding))
         extractor.findDeadlines(text)
     }

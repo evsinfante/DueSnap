@@ -9,10 +9,7 @@ import com.group10.duesnap.data.DeadlineCandidate
 import com.group10.duesnap.databinding.ItemCandidateBinding
 import com.group10.duesnap.util.DateUtils
 
-/**
- * Editable list on the Review screen. Edits are written straight into the
- * DeadlineCandidate objects, which the ScanViewModel saves later.
- */
+/** Editable list of found dates on the Review screen. */
 class CandidateAdapter(
     private val items: List<DeadlineCandidate>,
     private val onPickDate: (position: Int) -> Unit
@@ -46,7 +43,7 @@ class CandidateAdapter(
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val c = items[position]
         val b = holder.binding
-        holder.isBinding = true          // ignore text watchers while filling in values
+        holder.isBinding = true          // don't trigger the text watchers
         b.checkInclude.isChecked = c.include
         b.inputCourse.setText(c.course)
         b.inputTask.setText(c.task)

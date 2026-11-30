@@ -30,7 +30,7 @@ object NotificationHelper {
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 
-    @SuppressLint("MissingPermission") // checked just below
+    @SuppressLint("MissingPermission")
     fun show(context: Context, deadline: Deadline) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED

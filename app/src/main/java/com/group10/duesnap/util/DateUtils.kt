@@ -20,7 +20,7 @@ object DateUtils {
         set(Calendar.MILLISECOND, 0)
     }.timeInMillis
 
-    /** 11:59 PM on the same day - the default time for a deadline with no time given. */
+    /** 11:59 PM on that day (default due time). */
     fun endOfDay(millis: Long): Long = Calendar.getInstance().apply {
         timeInMillis = millis
         set(Calendar.HOUR_OF_DAY, 23)
@@ -29,7 +29,7 @@ object DateUtils {
         set(Calendar.MILLISECOND, 0)
     }.timeInMillis
 
-    /** Unique number per calendar day, used to spot duplicates. */
+    /** One number per calendar day, used to spot duplicates. */
     fun dayKey(millis: Long): Int {
         val cal = Calendar.getInstance().apply { timeInMillis = millis }
         return cal.get(Calendar.YEAR) * 1000 + cal.get(Calendar.DAY_OF_YEAR)
@@ -39,7 +39,7 @@ object DateUtils {
     fun daysUntil(dueMillis: Long, nowMillis: Long = System.currentTimeMillis()): Int =
         ((startOfDay(dueMillis) - startOfDay(nowMillis)).toDouble() / DAY_MS).roundToInt()
 
-    /** Keeps the time of day of [originalMillis] but moves it to a new date. */
+    /** Same time of day, on a new date. */
     fun withDate(originalMillis: Long, year: Int, month: Int, dayOfMonth: Int): Long =
         Calendar.getInstance().apply {
             timeInMillis = originalMillis

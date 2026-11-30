@@ -8,7 +8,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Plain JVM tests for the parsing logic (no emulator needed). Right-click -> Run. */
+/** Unit tests for DeadlineParser. */
 class DeadlineParserTest {
 
     private val now = System.currentTimeMillis()
@@ -106,7 +106,7 @@ class DeadlineParserTest {
 
     @Test
     fun lineAboveWithItsOwnDateIsNotUsedAsTask() {
-        // How OCR often reads a photographed table: one column at a time
+        // OCR of a table photo, read column by column
         val text = "Assignment 1\nAssignment 2\nDue date\nDec 4\nDec 11"
         val result = DeadlineParser.parse(
             text,

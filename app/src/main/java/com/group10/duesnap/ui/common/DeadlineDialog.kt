@@ -8,7 +8,7 @@ import com.group10.duesnap.data.Deadline
 import com.group10.duesnap.databinding.DialogEditDeadlineBinding
 import com.group10.duesnap.util.DateUtils
 
-/** Dialog to add a deadline by hand, or edit an existing one. */
+/** Dialog to add or edit a deadline. */
 object DeadlineDialog {
 
     fun show(fragment: Fragment, existing: Deadline?, onSave: (Deadline) -> Unit) {

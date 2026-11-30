@@ -25,7 +25,7 @@ import com.group10.duesnap.databinding.FragmentDeadlineListBinding
 import com.group10.duesnap.ui.common.DeadlineDialog
 import com.group10.duesnap.ui.common.collectWhenStarted
 
-/** Home screen: saved deadline cards, sorted by what's due next. */
+/** Home screen: the saved deadlines. */
 class DeadlineListFragment : Fragment() {
 
     private var _binding: FragmentDeadlineListBinding? = null
@@ -54,7 +54,6 @@ class DeadlineListFragment : Fragment() {
             findNavController().navigate(R.id.action_list_to_add)
         }
 
-        // Observe the ViewModel (coroutines + StateFlow)
         collectWhenStarted(viewModel.deadlines) { list ->
             adapter.submitList(list)
             binding.textEmpty.isVisible = list.isEmpty()
@@ -98,7 +97,6 @@ class DeadlineListFragment : Fragment() {
                     true
                 }
                 R.id.action_about -> {
-                    // Open the About screen with the slide transition from class
                     val intent = Intent(requireContext(), AboutActivity::class.java)
                     startActivity(intent, ActivityOptions.makeSceneTransitionAnimation(requireActivity()).toBundle())
                     true

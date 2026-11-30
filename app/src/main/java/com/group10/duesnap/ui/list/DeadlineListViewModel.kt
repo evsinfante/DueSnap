@@ -9,12 +9,11 @@ import com.group10.duesnap.reminders.ReminderScheduler
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-/** ViewModel for the home screen (list of saved deadlines). */
+/** ViewModel for the home screen. */
 class DeadlineListViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository = (application as DueSnapApp).repository
 
-    /** Always sorted: not-done first, then soonest due date. */
     val deadlines: StateFlow<List<Deadline>> = repository.deadlines
 
     init {

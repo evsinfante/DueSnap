@@ -7,10 +7,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
-/**
- * Collects a Flow from a ViewModel only while the fragment's view is visible.
- * Stops automatically when the view is destroyed (no leaks, no crashes).
- */
+/** Collects a Flow only while the fragment's view is started. */
 fun <T> Fragment.collectWhenStarted(flow: Flow<T>, action: suspend (T) -> Unit) {
     viewLifecycleOwner.lifecycleScope.launch {
         viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {

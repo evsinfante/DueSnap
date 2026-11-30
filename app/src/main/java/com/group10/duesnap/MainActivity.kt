@@ -17,27 +17,23 @@ import androidx.navigation.ui.navigateUp
 import androidx.navigation.ui.setupActionBarWithNavController
 import com.group10.duesnap.databinding.ActivityMainBinding
 
-/**
- * Single activity. Holds the toolbar and the NavHostFragment.
- * Screens (fragments) are defined in res/navigation/nav_graph.xml.
- */
+/** Main activity: toolbar and navigation host for the screens. */
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var navController: NavController
     private lateinit var appBarConfiguration: AppBarConfiguration
 
-    // Android 13+ needs runtime permission to show reminder notifications
+    // Notification permission (Android 13+)
     private val notificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { /* if denied, reminders are simply not shown */ }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        binding = ActivityMainBinding.inflate(layoutInflater)   // ViewBinding
+        binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Keep content clear of the status bar, navigation bar and keyboard
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom)

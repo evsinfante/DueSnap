@@ -2,7 +2,7 @@
 <resources>
     <style name="Theme.DueSnap" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Customize your light theme here. -->
-        <!-- enable window content transitions (same as Week 4 Animation2DDemo) -->
+        <!-- enable window content transitions -->
         <item name="android:windowActivityTransitions">true</item>
 
         <!-- specify enter and exit transitions -->

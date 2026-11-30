@@ -16,7 +16,7 @@ import com.group10.duesnap.ui.common.collectWhenStarted
 import com.group10.duesnap.ui.common.showDateTimePicker
 
 
-/** Shows every date ML Kit found so the user can fix, untick, and save them. */
+/** Review screen: edit, untick and save the found dates. */
 class ReviewFragment : Fragment() {
 
     private var _binding: FragmentReviewBinding? = null

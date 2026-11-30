@@ -11,15 +11,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import java.io.File
 
-/**
- * Single source of truth for saved deadlines.
- *
- * Saves to a JSON file in the app's private storage. All disk work runs on
- * Dispatchers.IO inside coroutines, and the current list is exposed as a
- * StateFlow that the ViewModels observe.
- *
- * (Want Room instead? Only this class needs to change.)
- */
+/** Saves deadlines to a JSON file and shares them as a StateFlow. */
 class DeadlineRepository(context: Context) {
 
     private val file = File(context.filesDir, "deadlines.json")
@@ -29,7 +21,6 @@ class DeadlineRepository(context: Context) {
     private val _deadlines = MutableStateFlow<List<Deadline>>(emptyList())
     val deadlines: StateFlow<List<Deadline>> = _deadlines.asStateFlow()
 
-    /** Reads the file once. Safe to call many times. */
     suspend fun load() {
         mutex.withLock {
             if (loaded) return
@@ -78,7 +69,6 @@ class DeadlineRepository(context: Context) {
         }
     }
 
-    /** Not-done items first, then whatever is due soonest. */
     private fun List<Deadline>.sortedForDisplay() =
         sortedWith(compareBy<Deadline> { it.isDone }.thenBy { it.dueMillis })
 }

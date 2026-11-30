@@ -17,14 +17,7 @@ import kotlinx.coroutines.withContext
 import java.io.Closeable
 import java.util.TimeZone
 
-/**
- * Wraps the two Google ML Kit APIs the app uses:
- *  1. Text Recognition (OCR)  -> reads text from a photo
- *  2. Entity Extraction       -> finds dates inside that text
- *
- * ML Kit returns Tasks; `.await()` (kotlinx-coroutines-play-services)
- * turns them into suspend calls so we can use coroutines everywhere.
- */
+/** ML Kit Text Recognition (OCR) and Entity Extraction (dates). */
 class DeadlineExtractor(context: Context) : Closeable {
 
     private val appContext = context.applicationContext
@@ -35,25 +28,23 @@ class DeadlineExtractor(context: Context) : Closeable {
 
     private val textRecognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
 
-    /** Downloads the entity-extraction model the first time (needs internet once). */
+    /** Downloads the date model once (needs internet). */
     suspend fun prepareModel() {
         entityExtractor.downloadModelIfNeeded().await()
     }
 
-    /** OCR: image -> plain text. */
     suspend fun recognizeText(imageUri: Uri): String {
         val image = withContext(Dispatchers.IO) { InputImage.fromFilePath(appContext, imageUri) }
         return textRecognizer.process(image).await().text
     }
 
-    /** Text -> list of deadline candidates (one per date found). */
     suspend fun findDeadlines(text: String): List<DeadlineCandidate> {
         if (text.isBlank()) return emptyList()
         prepareModel()
 
         val params = EntityExtractionParams.Builder(text)
             .setEntityTypesFilter(setOf(Entity.TYPE_DATE_TIME))
-            // Reference time lets "Oct 3" (no year) resolve to the right year
+            // So dates without a year get the right year
             .setReferenceTime(System.currentTimeMillis())
             .setReferenceTimeZone(TimeZone.getDefault())
             .build()
@@ -66,7 +57,7 @@ class DeadlineExtractor(context: Context) : Closeable {
                 ?.asDateTimeEntity()
                 ?: return@mapNotNull null
 
-            // Skip vague dates like "2026" or "October" (year/month/week granularity)
+            // Skip vague dates like "October"
             val granularity = dateTime.dateTimeGranularity
             if (granularity < DateTimeEntity.GRANULARITY_DAY) return@mapNotNull null
 

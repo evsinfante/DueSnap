@@ -8,7 +8,7 @@ import com.group10.duesnap.data.Deadline
 import com.group10.duesnap.databinding.DialogEditDeadlineBinding
 import com.group10.duesnap.util.DateUtils
 
-/** Dialog to add a deadline by hand, or edit an existing one. */
+/** Dialog to add or edit a deadline. */
 object DeadlineDialog {
 
     fun show(fragment: Fragment, existing: Deadline?, onSave: (Deadline) -> Unit) {
@@ -23,7 +23,7 @@ object DeadlineDialog {
         binding.inputRemind.setText((existing?.remindDaysBefore ?: 2).toString())
         binding.buttonDate.text = DateUtils.formatDateTime(dueMillis)
         binding.buttonDate.setOnClickListener {
-            showDatePicker(context, dueMillis) { picked ->
+            showDateTimePicker(context, dueMillis) { picked ->
                 dueMillis = picked
                 binding.buttonDate.text = DateUtils.formatDateTime(picked)
             }

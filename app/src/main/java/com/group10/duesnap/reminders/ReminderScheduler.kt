@@ -9,10 +9,7 @@ import com.group10.duesnap.data.Deadline
 import java.util.Calendar
 import java.util.concurrent.TimeUnit
 
-/**
- * Schedules one WorkManager job per deadline.
- * The reminder fires at 9:00 AM, `remindDaysBefore` days before the due date.
- */
+/** Schedules each reminder with WorkManager (9:00 AM, X days before). */
 object ReminderScheduler {
 
     private const val REMINDER_HOUR = 9
@@ -54,7 +51,7 @@ object ReminderScheduler {
         WorkManager.getInstance(context).cancelUniqueWork(workName(deadlineId))
     }
 
-    /** For the demo: shows the reminder for [deadline] in ~5 seconds. */
+    /** Shows a test reminder in about 5 seconds. */
     fun scheduleTest(context: Context, deadline: Deadline) {
         val request = OneTimeWorkRequestBuilder<ReminderWorker>()
             .setInitialDelay(5, TimeUnit.SECONDS)

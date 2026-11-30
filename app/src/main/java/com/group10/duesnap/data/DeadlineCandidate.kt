@@ -1,9 +1,6 @@
 package com.group10.duesnap.data
 
-/**
- * A date ML Kit found that the user has NOT saved yet.
- * Fields are `var` so the Review screen can edit them before saving.
- */
+/** A date found by ML Kit, editable before saving. */
 data class DeadlineCandidate(
     var course: String,
     var task: String,

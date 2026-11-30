@@ -22,17 +22,15 @@ object NotificationHelper {
     private const val CHANNEL_ID = "deadline_reminders"
 
     fun createChannel(context: Context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                CHANNEL_ID,
-                context.getString(R.string.channel_name),
-                NotificationManager.IMPORTANCE_DEFAULT
-            ).apply { description = context.getString(R.string.channel_description) }
-            context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
-        }
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            context.getString(R.string.channel_name),
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply { description = context.getString(R.string.channel_description) }
+        context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 
-    @SuppressLint("MissingPermission") // checked just below
+    @SuppressLint("MissingPermission")
     fun show(context: Context, deadline: Deadline) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED

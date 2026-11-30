@@ -4,7 +4,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** Demo text with dates that are always in the future (relative to today). */
+/** Demo text with dates that are always in the future. */
 object SampleData {
 
     fun courseOutline(nowMillis: Long = System.currentTimeMillis()): String {

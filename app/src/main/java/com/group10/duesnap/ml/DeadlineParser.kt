@@ -3,7 +3,7 @@ package com.group10.duesnap.ml
 import com.group10.duesnap.data.DeadlineCandidate
 import com.group10.duesnap.util.DateUtils
 
-/** One date ML Kit found inside the text (character positions + timestamp). */
+/** A date ML Kit found in the text. */
 data class DateMatch(
     val start: Int,
     val end: Int,
@@ -12,16 +12,13 @@ data class DateMatch(
     val hasTime: Boolean = false
 )
 
-/**
- * Turns raw text + the dates ML Kit found into editable deadline candidates:
- *  - task   = the rest of the line the date is on (or the line above if that's empty)
- *  - course = a course code like INFO-5126 on that line, else the first one in the text
- *
- * Pure Kotlin (no Android calls) so it can be unit tested - see DeadlineParserTest.
- */
+/** Turns the text and the dates ML Kit found into deadline candidates. */
 object DeadlineParser {
 
-    private val courseRegex = Regex("""\b([A-Z]{3,4})[- ]?(\d{4})\b""")
+    // Also accepts long dashes, e.g. INFO–5126
+    private val courseRegex = Regex("""\b([A-Z]{3,4})[-–— ]?(\d{4})\b""")
+    // Grade weights like "(10%)"
+    private val weightRegex = Regex("""\(?\s*\d{1,3}(\.\d+)?\s?%\s*\)?""")
     private val notCourses = setOf(
         "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "SEPT",
         "OCT", "NOV", "DEC", "FALL", "TERM", "YEAR", "WEEK"
@@ -32,7 +29,9 @@ object DeadlineParser {
     private val whitespace = Regex("""\s+""")
     private val trimChars = charArrayOf(' ', '-', '–', '—', ':', '|', ',', '.', '(', ')', '[', ']', '\t', '•', '*')
 
-    private data class Line(val start: Int, val end: Int, val text: String)
+    private data class Line(val start: Int, val end: Int, val text: String) {
+        fun has(match: DateMatch) = match.start >= start && match.start <= end
+    }
 
     fun parse(
         text: String,
@@ -50,12 +49,15 @@ object DeadlineParser {
             val lineText = lines.getOrNull(lineIndex)?.text.orEmpty()
             val lineCourse = findCourse(lineText)
 
-            var task = lineText.replace(match.text, " ")
+            // Remove every date on this line from the task
+            var task = lineText
+            matches.filter { lines.getOrNull(lineIndex)?.has(it) == true }
+                .forEach { task = task.replace(it.text, " ") }
             if (lineCourse != null) task = task.replace(courseRegex, " ")
-            task = clean(task)
-            // Tables often put the task on one line and the date on the next
-            if (task.length < 3 && lineIndex > 0) {
-                task = clean(lines[lineIndex - 1].text.replace(courseRegex, " "))
+            task = clean(task.replace(weightRegex, " "))
+            // Use the line above if this line has no task (unless it has its own date)
+            if (task.length < 3 && lineIndex > 0 && matches.none { lines[lineIndex - 1].has(it) }) {
+                task = clean(lines[lineIndex - 1].text.replace(courseRegex, " ").replace(weightRegex, " "))
             }
             if (task.isEmpty()) task = "Deadline"
 
@@ -76,13 +78,13 @@ object DeadlineParser {
         return result.sortedBy { it.dueMillis }
     }
 
-    /** "INFO-5126", "INFO 5126" or "INFO5126" -> "INFO-5126". */
+    /** Finds a course code and formats it like INFO-5126. */
     fun findCourse(text: String): String? =
         courseRegex.findAll(text)
             .firstOrNull { it.groupValues[1] !in notCourses }
             ?.let { "${it.groupValues[1]}-${it.groupValues[2]}" }
 
-    /** Removes leftover punctuation and words like "due", "on", "Friday". */
+    /** Removes punctuation and words like "due" and "on". */
     internal fun clean(raw: String): String {
         var s = raw.replace(whitespace, " ").trim(*trimChars)
         repeat(3) { s = s.replace(trailingWords, "").trim(*trimChars) }

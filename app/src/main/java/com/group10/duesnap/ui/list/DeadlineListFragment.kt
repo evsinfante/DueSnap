@@ -1,5 +1,7 @@
 package com.group10.duesnap.ui.list
 
+import android.app.ActivityOptions
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.Menu
@@ -17,12 +19,13 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
+import com.group10.duesnap.AboutActivity
 import com.group10.duesnap.R
 import com.group10.duesnap.databinding.FragmentDeadlineListBinding
 import com.group10.duesnap.ui.common.DeadlineDialog
 import com.group10.duesnap.ui.common.collectWhenStarted
 
-/** Home screen: saved deadline cards, sorted by what's due next. */
+/** Home screen: the saved deadlines. */
 class DeadlineListFragment : Fragment() {
 
     private var _binding: FragmentDeadlineListBinding? = null
@@ -51,7 +54,6 @@ class DeadlineListFragment : Fragment() {
             findNavController().navigate(R.id.action_list_to_add)
         }
 
-        // Observe the ViewModel (coroutines + StateFlow)
         collectWhenStarted(viewModel.deadlines) { list ->
             adapter.submitList(list)
             binding.textEmpty.isVisible = list.isEmpty()
@@ -92,6 +94,11 @@ class DeadlineListFragment : Fragment() {
                 R.id.action_test_reminder -> {
                     val message = if (viewModel.sendTestReminder()) R.string.test_reminder_sent else R.string.test_reminder_none
                     Snackbar.make(binding.root, message, Snackbar.LENGTH_SHORT).setAnchorView(binding.fabAdd).show()
+                    true
+                }
+                R.id.action_about -> {
+                    val intent = Intent(requireContext(), AboutActivity::class.java)
+                    startActivity(intent, ActivityOptions.makeSceneTransitionAnimation(requireActivity()).toBundle())
                     true
                 }
                 else -> false

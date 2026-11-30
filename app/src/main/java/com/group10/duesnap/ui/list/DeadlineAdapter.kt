@@ -41,7 +41,7 @@ class DeadlineAdapter(
         }
         b.textDaysLeft.setTextColor(ContextCompat.getColor(context, color))
 
-        // Remove the old listener before changing isChecked, or recycling triggers it
+        // Clear the listener first so recycling doesn't trigger it
         b.checkDone.setOnCheckedChangeListener(null)
         b.checkDone.isChecked = item.isDone
         b.checkDone.setOnCheckedChangeListener { _, _ -> onToggleDone(item) }

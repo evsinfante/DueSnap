@@ -21,7 +21,7 @@ import com.group10.duesnap.ui.common.collectWhenStarted
 import com.group10.duesnap.util.SampleData
 import java.io.File
 
-/** Paste text, take a photo, or pick an image -> ML Kit finds the due dates. */
+/** Add screen: paste text, take a photo or pick an image. */
 class AddFragment : Fragment() {
 
     private var _binding: FragmentAddBinding? = null

@@ -10,7 +10,7 @@ android {
 
     defaultConfig {
         applicationId = "com.group10.duesnap"
-        minSdk = 24
+        minSdk = 30
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
@@ -44,7 +44,7 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
     // Google ML Kit
-    implementation("com.google.mlkit:entity-extraction:16.0.0-beta5")   // finds dates in text
+    implementation("com.google.mlkit:entity-extraction:16.0.0-beta6")   // finds dates in text
     implementation("com.google.mlkit:text-recognition:16.0.1")          // OCR (bundled, works offline)
 
     // MVVM + coroutines

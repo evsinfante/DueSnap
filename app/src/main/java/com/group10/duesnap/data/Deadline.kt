@@ -3,7 +3,7 @@ package com.group10.duesnap.data
 import org.json.JSONObject
 import java.util.UUID
 
-/** A saved deadline card. Part of the "Model" layer in MVVM. */
+/** A saved deadline (Model). */
 data class Deadline(
     val id: String = UUID.randomUUID().toString(),
     val course: String,

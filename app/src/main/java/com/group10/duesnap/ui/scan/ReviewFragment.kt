@@ -13,9 +13,10 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.group10.duesnap.R
 import com.group10.duesnap.databinding.FragmentReviewBinding
 import com.group10.duesnap.ui.common.collectWhenStarted
-import com.group10.duesnap.ui.common.showDatePicker
+import com.group10.duesnap.ui.common.showDateTimePicker
 
-/** Shows every date ML Kit found so the user can fix, untick, and save them. */
+
+/** Review screen: edit, untick and save the found dates. */
 class ReviewFragment : Fragment() {
 
     private var _binding: FragmentReviewBinding? = null
@@ -35,7 +36,7 @@ class ReviewFragment : Fragment() {
         val candidates = viewModel.candidates.value
         adapter = CandidateAdapter(candidates) { position ->
             val candidate = candidates[position]
-            showDatePicker(requireContext(), candidate.dueMillis) { picked ->
+            showDateTimePicker(requireContext(), candidate.dueMillis) { picked ->
                 candidate.dueMillis = picked
                 adapter.notifyItemChanged(position)
             }

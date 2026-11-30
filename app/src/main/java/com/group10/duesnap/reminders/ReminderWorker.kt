@@ -5,13 +5,13 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.group10.duesnap.DueSnapApp
 
-/** Background job (a coroutine) that shows the reminder notification. */
+/** Shows the reminder notification (runs as a coroutine). */
 class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
         val id = inputData.getString(KEY_DEADLINE_ID) ?: return Result.success()
         val repository = (applicationContext as DueSnapApp).repository
-        val deadline = repository.get(id) ?: return Result.success()   // deleted since
+        val deadline = repository.get(id) ?: return Result.success()
 
         if (!deadline.isDone) NotificationHelper.show(applicationContext, deadline)
         return Result.success()
